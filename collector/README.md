@@ -47,6 +47,7 @@
   - `empty_payload` / `stale_snapshot` 会被视为软失败，仅触发退避，不累计主备切换计数
   - 兼容旧启动脚本：`collector/.venv/bin/python` 会转发到当前可用解释器，供历史 `stock-collector-launch.sh` 直接调用
 - `reconcile_daily.py`：按交易日从 Tushare 拉取日 K 并回写 `public.kline_daily`
+- `rebuild_kline_daily_tushare.py`：从 Tushare 全量重建 `2021-01-01` 起的 `public.kline_daily`，通过影子表校验后替换正式日线
 - `sync_index_daily_history.py`：按指数从 Tushare `index_daily` 回填指数历史日 K
 - `sync_daily_basic.py`：按 `trade_date` 或日期区间从 Tushare 拉取并写入 `public.daily_basic`
 - `sync_daily_adj_factor.py`：按交易日从 Tushare 拉取股票复权因子并写入 `public.daily_adj_factor`
@@ -90,6 +91,7 @@
 - 不在 collector 中写业务评分、策略决策或交易执行逻辑。
 - 不引入外部端口级决策流程；仅做数据抓取、聚合、校验与审计。
 - 不直接重建 `kline_daily` 历史；任何修复应避免破坏全量历史。
+- 日线全量修复必须先写影子表并校验，再替换 `kline_daily`；当前保留窗口为 `2021-01-01` 起。
 - 不把源切换状态散落在多个脚本里；统一走 `runtime_control.py` 和 runtime state 文件。
 - 源切换只由真实采集故障触发；空采集清单、空 payload、陈旧快照不应被当成 failover 信号。
 - 在改采集链路前，先补齐并同步 `docs/current-state/`。

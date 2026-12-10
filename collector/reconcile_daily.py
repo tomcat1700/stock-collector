@@ -86,6 +86,15 @@ def to_decimal_string(value: object, decimals: int = 2) -> str | None:
     return str(Decimal(str(round(float(value), decimals))))
 
 
+def akshare_volume_to_lot_string(value: object) -> str | None:
+    """AkShare daily volume is shares; kline_daily stores daily volume in lots."""
+    if value is None:
+        return None
+    if isinstance(value, float) and math.isnan(value):
+        return None
+    return str(int(Decimal(str(value)) / Decimal("100")))
+
+
 def normalize_date_column(frame: pd.DataFrame) -> pd.DataFrame:
     copied = frame.copy()
     copied["日期"] = pd.to_datetime(copied["日期"]).dt.date
@@ -651,7 +660,7 @@ def run_reconcile(
                     "high": to_decimal_string(raw_row.get("最高")),
                     "low": to_decimal_string(raw_row.get("最低")),
                     "close": to_decimal_string(raw_row.get("收盘")),
-                    "volume": to_decimal_string(raw_row.get("成交量")),
+                    "volume": akshare_volume_to_lot_string(raw_row.get("成交量")),
                     "amount": to_decimal_string(raw_row.get("成交额")),
                     "pct_change": to_decimal_string(raw_row.get("涨跌幅")),
                     "amplitude": to_decimal_string(raw_row.get("振幅")),

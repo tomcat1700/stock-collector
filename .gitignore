@@ -8,3 +8,4 @@ collector/config/collector.local.yaml
 collector/config/tushare.secrets.local.yaml
 *.log
 .omx/
+collector_watchlist_*.csv
